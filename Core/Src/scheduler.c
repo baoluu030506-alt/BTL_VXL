@@ -109,13 +109,14 @@ void SCH_Update(void) {
 }
 
 void SCH_Dispatch_Tasks(void) {
-    // Kiểm tra RunMe phần tử đầu tiên và thực thi
     while(current_index_task > 0 && SCH_tasks_G[0].RunMe){
         sTask t = SCH_tasks_G[0];
 
+        SCH_Delete_Task(t.TaskID);
+
         t.pTask();
 
-        if (SCH_Delete_Task(t.TaskID) && t.Period > 0) {
+        if (t.Period > 0) {
             Insert(t.pTask, t.Period, t.Period, t.TaskID);
         }
     }

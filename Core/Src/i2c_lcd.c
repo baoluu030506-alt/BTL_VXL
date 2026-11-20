@@ -68,8 +68,9 @@ void lcd_send_string(char *str) {
         lcd_send_data(*str++);
     }
 }
-
 void lcd_clear(void) {
-    lcd_send_cmd(0x01);
-    HAL_Delay(2);   
+    for (int row = 0; row < 2; row++) {
+        lcd_goto_xy(row, 0);
+        lcd_send_string("                "); // 16 khoảng trắng
+    }
 }

@@ -6,15 +6,15 @@
 #include "dht20.h"
 #include <stdio.h>
 
-/* --- GLOBAL VARIABLES --- */
+//GLOBAL VARIABLES
 int systemMode = 1; // 1: NORMAL, 2: CFG_RED, 3: CFG_YELLOW, 4: CFG_GREEN, 5: MANUAL
 enum TrafficState traffic_state = TRAFFIC_INIT;
 
-/* --- LOCAL VARIABLES --- */
+//LOCAL VARIABLES
 static int temp_duration = 1; // Biến lưu thời gian tạm khi chỉnh ở Mode 2, 3, 4
 static uint8_t blink_on = 0;  // Trạng thái bật/tắt (1/0) khi chớp đèn 2Hz
 
-/* Hàm cập nhật hiển thị lên LCD 16x2 thông qua i2c_lcd.h */
+//Hàm cập nhật hiển thị lên LCD 16x2 thông qua i2c_lcd.h
 static void update_lcd_display(void)
 {
     char line0[17];
@@ -76,11 +76,11 @@ static void update_lcd_display(void)
     lcd_send_string(line1);
 }
 
-/* --- FUNCTION IMPLEMENTATIONS --- */
+//FUNCTION IMPLEMENTATIONS
 
 void fsm_traffic_run(void)
 {
-    // 1. ĐỌC NÚT NHẤN 1 (index 0) ĐỂ CHUYỂN ĐỔI GIỮA CÁC CHẾ ĐỘ (Normal -> Config -> Manual)
+    // 1. ĐỌC NÚT NHẤN 1 ĐỂ CHUYỂN ĐỔI GIỮA CÁC CHẾ ĐỘ
     if (is_button_pressed(0))
     {
         systemMode++;
@@ -124,7 +124,7 @@ void fsm_traffic_run(void)
         }
         else if (systemMode == 5)
         {
-            // Khi từ Auto/Config vào Manual: Nếu trước đó đang ở nhánh Trục 1 Xanh thì giữ Trục 1 Xanh,
+            // Khi từ Config vào Manual: Nếu trước đó đang ở nhánh Trục 1 Xanh thì giữ Trục 1 Xanh,
             // ngược lại đưa về mặc định an toàn Trục 1 Đỏ - Trục 2 Xanh
             if (traffic_state == TRAFFIC_GREEN_RED || traffic_state == TRAFFIC_YELLOW_RED)
             {
@@ -146,10 +146,7 @@ void fsm_traffic_run(void)
     // 2. XỬ LÝ MÁY TRẠNG THÁI THEO TỪNG CHẾ ĐỘ
     switch (systemMode)
     {
-
-    // ====================================================================
     // Chế độ 1: Hoạt động bình thường (Tự động)
-    // ====================================================================
     case 1: // MODE_1_NORMAL
         switch (traffic_state)
         {
@@ -239,9 +236,7 @@ void fsm_traffic_run(void)
         }
         break;
 
-    // ====================================================================
     // Chế độ 2: Điều chỉnh thời gian cho RED
-    // ====================================================================
     case 2: // MODE_2_RED
         traffic_state = TRAFFIC_INIT;
 
@@ -253,7 +248,7 @@ void fsm_traffic_run(void)
             setTimer(1, 250);
         }
 
-        // Nút 2 (index 1): Tăng thời gian (hỗ trợ cả nhấn nhả và nhấn giữ 1s)
+        // Nút 2 (index 1): Tăng thời gian (nhấn nhả và nhấn giữ 1s)
         if (is_button_pressed(1) || is_button_pressed_1s(1))
         {
             temp_duration++;
@@ -283,9 +278,7 @@ void fsm_traffic_run(void)
         }
         break;
 
-    // ====================================================================
-    // Chế độ 3: Điều chỉnh thời gian cho YELLOW
-    // ====================================================================
+    //Chế độ 3: Điều chỉnh thời gian cho YELLOW
     case 3: // MODE_3_YELLOW
         traffic_state = TRAFFIC_INIT;
 
@@ -324,9 +317,7 @@ void fsm_traffic_run(void)
         }
         break;
 
-    // ====================================================================
-    // Chế độ 4: Điều chỉnh thời gian cho GREEN
-    // ====================================================================
+    //Chế độ 4: Điều chỉnh thời gian cho GREEN
     case 4: // MODE_4_GREEN
         traffic_state = TRAFFIC_INIT;
 
@@ -365,9 +356,7 @@ void fsm_traffic_run(void)
         }
         break;
 
-    // ====================================================================
-    // Chế độ 5: Điều khiển bằng tay (Manual - Có tự động chờ đèn Vàng)
-    // ====================================================================
+    // Chế độ 5: Điều khiển bằng tay (Manual)
     case 5: // MODE_5_MANUAL
         traffic_state = TRAFFIC_INIT;
 

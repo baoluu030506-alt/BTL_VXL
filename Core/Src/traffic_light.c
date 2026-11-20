@@ -10,7 +10,7 @@ void traffic_light_init(void)
 
 void traffic_set(int line, int color)
 {
-    // Tách bit của biến 'color' (bit 1 cho tín hiệu A, bit 0 cho tín hiệu B)
+    // Tách bit của biến color (bit 1 cho tín hiệu A, bit 0 cho tín hiệu B)
     GPIO_PinState bit_A = ((color >> 1) & 0x01) ? GPIO_PIN_SET : GPIO_PIN_RESET;
     GPIO_PinState bit_B = (color & 0x01) ? GPIO_PIN_SET : GPIO_PIN_RESET;
 

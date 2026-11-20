@@ -23,7 +23,7 @@ void dht20_init(void)
     {
         HAL_I2C_Master_Receive(&hi2c1, DHT20_I2C_ADDR, &status_val, 1, 100);
 
-        // Nếu bit校准 (bit 3) chưa bằng 1, gửi lệnh reset thanh ghi theo datasheet DHT20
+        
         if ((status_val & 0x18) != 0x18)
         {
             uint8_t init_cmd1[3] = {0x1B, 0x00, 0x00};
