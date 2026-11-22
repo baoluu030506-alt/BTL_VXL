@@ -14,12 +14,11 @@ typedef struct {
     uint32_t TaskID;        // Định danh task
 } sTask;
 
-//FUNCTION PROTOTYPES
 void SCH_Init(void);
 uint32_t SCH_Add_Task(void (*pFunc)(void), uint32_t DELAY, uint32_t PERIOD);
 uint8_t SCH_Delete_Task(uint32_t taskID);
 
-void SCH_Update(void);          // Hàm xử lý O(1), gọi trong ngắt TIM2
-void SCH_Dispatch_Tasks(void);  // Hàm thực thi, gọi trong while(1)
+void SCH_Update(void);         
+void SCH_Dispatch_Tasks(void); 
 
 #endif /* INC_SCHEDULER_H_ */

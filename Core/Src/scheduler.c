@@ -1,10 +1,8 @@
 #include "scheduler.h"
 
-//LOCAL VARIABLES
 static sTask SCH_tasks_G[SCH_MAX_TASKS];
 static uint8_t current_index_task = 0;
 
-//FUNCTION IMPLEMENTATIONS
 static inline uint32_t SCH_Lock(void) {
     uint32_t primask = __get_PRIMASK();
     __disable_irq();
@@ -48,7 +46,6 @@ static uint32_t Insert(void (*pFunc)(void), uint32_t delay, uint32_t period, uin
     return id;
 }
 void SCH_Init(void) {
-    // Khởi tạo mảng task rỗng
     uint32_t m = SCH_Lock();
     current_index_task = 0;
     for (int i = 0; i < SCH_MAX_TASKS; i++) {
@@ -62,7 +59,7 @@ void SCH_Init(void) {
 }
 
 uint32_t SCH_Add_Task(void (*pFunc)(void), uint32_t DELAY, uint32_t PERIOD) {
-    // Thuật toán chèn vào danh sách theo Delta Delay
+    // Thuật toán chèn vào danh sách
     static uint32_t next_id = 1;
     return Insert(pFunc, DELAY, PERIOD, next_id++);
 }
@@ -75,13 +72,11 @@ uint8_t SCH_Delete_Task(uint32_t taskID) {
     for (uint8_t i = 0; i < current_index_task; i++) {
         if (SCH_tasks_G[i].TaskID == taskID) {
             found = 1;
-            
             // Bàn giao Delay
             if (i + 1 < current_index_task) {
                 SCH_tasks_G[i + 1].Delay += SCH_tasks_G[i].Delay;
                 SCH_tasks_G[i + 1].RunMe = (i == 0 && SCH_tasks_G[i + 1].Delay == 0);
             }
-            
             // Dịch mảng lên
             for (uint8_t j = i; j + 1 < current_index_task; j++) {
                 SCH_tasks_G[j] = SCH_tasks_G[j + 1];

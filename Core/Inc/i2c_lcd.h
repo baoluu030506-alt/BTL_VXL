@@ -3,15 +3,13 @@
 
 #include "global.h"
 
-//FUNCTION PROTOTYPES
-
-// Hàm khởi tạo màn hình LCD (chế độ 4-bit, bật hiển thị, xóa màn hình...)
+// Hàm khởi tạo màn hình LCD
 void lcd_init(void);
 
-// Hàm gửi 1 byte lệnh (command) xuống LCD
+// Hàm gửi 1 byte lệnh xuống LCD
 void lcd_send_cmd(char cmd);
 
-// Hàm gửi 1 byte dữ liệu (ký tự hiển thị) xuống LCD
+// Hàm gửi 1 byte dữ liệu xuống LCD
 void lcd_send_data(char data);
 
 // Hàm gửi một chuỗi ký tự xuống LCD
@@ -21,7 +19,7 @@ void lcd_send_string(char *str);
 // Hàng: thường là 0 hoặc 1. Cột: từ 0 đến 15 (với LCD 16x2)
 void lcd_goto_xy(int row, int col);
 
-// Hàm xóa toàn bộ nội dung trên màn hình LCD
+// Hàm xóa toàn bộ nội dung
 void lcd_clear(void);
 
 #endif /* INC_I2C_LCD_H_ */

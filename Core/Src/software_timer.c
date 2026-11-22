@@ -1,10 +1,7 @@
 #include "software_timer.h"
 
-//LOCAL/GLOBAL VARIABLES
 int timer_counter[MAX_TIMERS] = {0};
 int timer_flag[MAX_TIMERS] = {0};
-
-//FUNCTION IMPLEMENTATIONS
 
 void setTimer(int index, int duration) {
 	if(index < 0 || index >= MAX_TIMERS) return;

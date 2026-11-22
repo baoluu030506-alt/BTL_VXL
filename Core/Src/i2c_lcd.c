@@ -4,12 +4,7 @@
 
 #include "i2c_lcd.h"
 
-// EXTERNAL VARIABLES
-// Khai báo extern biến hi2c1 (đã được CubeMX tạo trong main.c)
-// để có thể dùng các hàm HAL_I2C_Master_Transmit truyền dữ liệu
 extern I2C_HandleTypeDef hi2c1;
-
-//FUNCTION IMPLEMENTATIONS
 
 void lcd_send_cmd(char cmd) {
     uint8_t data_u = (cmd & 0xF0);          

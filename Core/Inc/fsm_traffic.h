@@ -12,14 +12,10 @@ enum TrafficState {
     TRAFFIC_YELLOW_RED
 };
 
-//EXTERNAL VARIABLES
 // Biến lưu chế độ hoạt động của hệ thống (Normal, Config Đỏ, Vàng, Xanh, Manual)
 extern int systemMode;
 extern enum TrafficState traffic_state;
 
-//FUNCTION PROTOTYPES
-
-// Hàm máy trạng thái chính, gọi định kỳ qua Scheduler
 void fsm_traffic_run(void);
 
 #endif /* INC_FSM_TRAFFIC_H_ */

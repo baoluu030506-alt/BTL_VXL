@@ -1,18 +1,14 @@
 #include "dht20.h"
 
-// EXTERNAL VARIABLES
 extern I2C_HandleTypeDef hi2c1;
 
-// LOCAL VARIABLES
 static float temperature = 0.0f;
 static float humidity = 0.0f;
 static uint8_t is_triggered = 0;
 
-// FUNCTION IMPLEMENTATIONS
-
 void dht20_init(void)
 {
-    // Theo Datasheet DHT20: Cần chờ ít nhất 100ms sau khi cấp điện để cảm biến ổn định
+    //Cần chờ ít nhất 100ms sau khi cấp điện để cảm biến ổn định
     HAL_Delay(100);
 
     uint8_t status_cmd = 0x71;
@@ -49,7 +45,7 @@ void dht20_read(void)
     uint8_t rx_data[7] = {0};
     uint8_t trig_cmd[3] = {0xAC, 0x33, 0x00};
 
-    // 1. Đọc 7 byte dữ liệu từ lần kích hoạt trước
+    //Đọc 7 byte dữ liệu từ lần kích hoạt trước
     if (is_triggered)
     {
         if (HAL_I2C_Master_Receive(&hi2c1, DHT20_I2C_ADDR, rx_data, 7, 100) == HAL_OK)
@@ -71,7 +67,7 @@ void dht20_read(void)
         }
     }
 
-    // 2. Luôn gửi lại lệnh Trigger (0xAC, 0x33, 0x00) cho chu kỳ đọc sau (2 giây sau)
+    //Luôn gửi lại lệnh Trigger (0xAC, 0x33, 0x00) cho chu kỳ đọc sau (2 giây sau)
     if (HAL_I2C_Master_Transmit(&hi2c1, DHT20_I2C_ADDR, trig_cmd, 3, 100) == HAL_OK)
     {
         is_triggered = 1;

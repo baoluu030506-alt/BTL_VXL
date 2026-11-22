@@ -6,15 +6,13 @@
 #include "dht20.h"
 #include <stdio.h>
 
-//GLOBAL VARIABLES
 int systemMode = 1; // 1: NORMAL, 2: CFG_RED, 3: CFG_YELLOW, 4: CFG_GREEN, 5: MANUAL
 enum TrafficState traffic_state = TRAFFIC_INIT;
 
-//LOCAL VARIABLES
 static int temp_duration = 1; // Biến lưu thời gian tạm khi chỉnh ở Mode 2, 3, 4
 static uint8_t blink_on = 0;  // Trạng thái bật/tắt (1/0) khi chớp đèn 2Hz
 
-//Hàm cập nhật hiển thị lên LCD 16x2 thông qua i2c_lcd.h
+//Hàm cập nhật hiển thị lên LCD
 static void update_lcd_display(void)
 {
     char line0[17];
@@ -22,7 +20,7 @@ static void update_lcd_display(void)
 
     switch (systemMode)
     {
-    case 1: // Chế độ Tự động: Hàng 0 hiện đếm ngược 2 trục, Hàng 1 hiện Nhiệt độ & Độ ẩm
+    case 1: // Chế độ Tự động: Hàng 0 hiện đếm ngược 2 trục, Hàng 1 hiện nhiệt độ độ ẩm
     {
         int temp_x10 = (int)(dht20_get_temperature() * 10.0f);
         int hum_x10  = (int)(dht20_get_humidity() * 10.0f);
@@ -49,7 +47,7 @@ static void update_lcd_display(void)
         snprintf(line1, sizeof(line1), "Set Time: %02ds   ", temp_duration);
         break;
 
-    case 5: // Chế độ Bằng tay (Manual) - Có hiển thị đếm ngược khi đang chờ đèn Vàng
+    case 5: // Chế độ Bằng tay
         snprintf(line0, sizeof(line0), "MODE 5: MANUAL  ");
         if (status == MAN_RED_GREEN)
         {
@@ -76,11 +74,8 @@ static void update_lcd_display(void)
     lcd_send_string(line1);
 }
 
-//FUNCTION IMPLEMENTATIONS
-
 void fsm_traffic_run(void)
 {
-    // 1. ĐỌC NÚT NHẤN 1 ĐỂ CHUYỂN ĐỔI GIỮA CÁC CHẾ ĐỘ
     if (is_button_pressed(0))
     {
         systemMode++;
@@ -88,7 +83,6 @@ void fsm_traffic_run(void)
         {
             systemMode = 1;
         }
-
         // Thiết lập trạng thái an toàn ngay khi chuyển Mode
         if (systemMode == 1)
         {
@@ -143,10 +137,9 @@ void fsm_traffic_run(void)
         }
     }
 
-    // 2. XỬ LÝ MÁY TRẠNG THÁI THEO TỪNG CHẾ ĐỘ
     switch (systemMode)
     {
-    // Chế độ 1: Hoạt động bình thường (Tự động)
+    // Chế độ 1: Hoạt động bình thường
     case 1: // MODE_1_NORMAL
         switch (traffic_state)
         {
@@ -247,8 +240,6 @@ void fsm_traffic_run(void)
             traffic_set(2, blink_on ? LIGHT_RED : LIGHT_OFF);
             setTimer(1, 250);
         }
-
-        // Nút 2 (index 1): Tăng thời gian (nhấn nhả và nhấn giữ 1s)
         if (is_button_pressed(1) || is_button_pressed_1s(1))
         {
             temp_duration++;
@@ -256,8 +247,6 @@ void fsm_traffic_run(void)
                 temp_duration = 1;
             update_lcd_display();
         }
-
-        // Nút 3 (index 2): Giảm thời gian
         if (is_button_pressed(2) || is_button_pressed_1s(2))
         {
             temp_duration--;
@@ -265,8 +254,6 @@ void fsm_traffic_run(void)
                 temp_duration = 99;
             update_lcd_display();
         }
-
-        // Nút 4 (index 3): Xác nhận lưu (Đảm bảo T_Red > T_Yellow)
         if (is_button_pressed(3))
         {
             if (temp_duration > time_yellow)
@@ -289,8 +276,6 @@ void fsm_traffic_run(void)
             traffic_set(2, blink_on ? LIGHT_AMBER : LIGHT_OFF);
             setTimer(1, 250);
         }
-
-        // Nút 2 (index 1): Tăng thời gian
         if (is_button_pressed(1) || is_button_pressed_1s(1))
         {
             temp_duration++;
@@ -298,8 +283,6 @@ void fsm_traffic_run(void)
                 temp_duration = 1;
             update_lcd_display();
         }
-
-        // Nút 3 (index 2): Giảm thời gian
         if (is_button_pressed(2) || is_button_pressed_1s(2))
         {
             temp_duration--;
@@ -307,8 +290,6 @@ void fsm_traffic_run(void)
                 temp_duration = 99;
             update_lcd_display();
         }
-
-        // Nút 4 (index 3): Xác nhận lưu
         if (is_button_pressed(3))
         {
             time_yellow = temp_duration;
@@ -328,8 +309,6 @@ void fsm_traffic_run(void)
             traffic_set(2, blink_on ? LIGHT_GREEN : LIGHT_OFF);
             setTimer(1, 250);
         }
-
-        // Nút 2 (index 1): Tăng thời gian
         if (is_button_pressed(1) || is_button_pressed_1s(1))
         {
             temp_duration++;
@@ -337,8 +316,6 @@ void fsm_traffic_run(void)
                 temp_duration = 1;
             update_lcd_display();
         }
-
-        // Nút 3 (index 2): Giảm thời gian
         if (is_button_pressed(2) || is_button_pressed_1s(2))
         {
             temp_duration--;
@@ -346,8 +323,6 @@ void fsm_traffic_run(void)
                 temp_duration = 99;
             update_lcd_display();
         }
-
-        // Nút 4 (index 3): Xác nhận lưu
         if (is_button_pressed(3))
         {
             time_green = temp_duration;
@@ -356,7 +331,7 @@ void fsm_traffic_run(void)
         }
         break;
 
-    // Chế độ 5: Điều khiển bằng tay (Manual)
+    // Chế độ 5: Điều khiển bằng tay
     case 5: // MODE_5_MANUAL
         traffic_state = TRAFFIC_INIT;
 

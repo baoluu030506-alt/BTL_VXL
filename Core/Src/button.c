@@ -1,12 +1,12 @@
 #include "button.h"
 
-// Tính số chu kỳ tự động dựa theo TICK_MS (được định nghĩa trong global.h)
+// Tính số chu kỳ
 #define DURATION_FOR_AUTO_INCREASING (1000 / TICK_MS)
 
 #define BUTTON_IS_PRESSED  GPIO_PIN_RESET
 #define BUTTON_IS_RELEASED GPIO_PIN_SET
 
-// Mảng ánh xạ các chân GPIO tương ứng với 4 button (sử dụng User Label từ file .ioc)
+// Mảng ánh xạ các chân GPIO tương ứng với 4 button
 static uint16_t button_pins[NO_OF_BUTTONS] = {BTN_1_Pin, BTN_2_Pin, BTN_3_Pin, BTN_4_Pin};
 static GPIO_TypeDef* button_ports[NO_OF_BUTTONS] = {BTN_1_GPIO_Port, BTN_2_GPIO_Port, BTN_3_GPIO_Port, BTN_4_GPIO_Port};
 
@@ -24,8 +24,6 @@ static uint8_t flagForButtonPress1s[NO_OF_BUTTONS] = {0, 0, 0, 0};
 static uint16_t counterForButtonPress1s[NO_OF_BUTTONS] = {0, 0, 0, 0};
 static uint8_t button_flag[NO_OF_BUTTONS] = {0, 0, 0, 0};
 
-//FUNCTION IMPLEMENTATIONS
-
 void button_reading(void) {
     for (uint8_t i = 0; i < NO_OF_BUTTONS; i++) {
         debounceButtonBuffer2[i] = debounceButtonBuffer1[i];
@@ -36,7 +34,7 @@ void button_reading(void) {
         		buttonBuffer[i] = debounceButtonBuffer1[i];
 
         		if (buttonBuffer[i] == BUTTON_IS_PRESSED) {
-        			button_flag[i] = 1;             // Bật cờ nhấn phím 1 lần
+        			button_flag[i] = 1; // Bật cờ nhấn phím 1 lần
         			counterForButtonPress1s[i] = 0; // Reset lại biến đếm nhấn giữ
         		}
         	}
