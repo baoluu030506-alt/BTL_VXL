@@ -22,7 +22,14 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "global.h"
+#include "scheduler.h"
+#include "software_timer.h"
+#include "button.h"
+#include "i2c_lcd.h"
+#include "dht20.h"
+#include "traffic_light.h"
+#include "fsm_traffic.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -97,15 +104,28 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
+  //Khởi tạo
+    SCH_Init();
+    traffic_light_init();
+    lcd_init();
+    dht20_init();
 
+    //Bật ngắt Timer 2
+    HAL_TIM_Base_Start_IT(&htim2);
+
+    //Thêm các Task vào Scheduler
+    SCH_Add_Task(timerRun, 0, 1);
+    SCH_Add_Task(button_reading, 0, 1);
+    SCH_Add_Task(fsm_traffic_run, 1, 1);
+    SCH_Add_Task(dht20_read, 10, 200);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	  SCH_Dispatch_Tasks();
     /* USER CODE END WHILE */
-
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
@@ -326,7 +346,11 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
+    if (htim->Instance == TIM2) {
+        SCH_Update();
+    }
+}
 /* USER CODE END 4 */
 
 /**
